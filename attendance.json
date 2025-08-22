@@ -1,0 +1,36 @@
+{
+    "2025-08-17": {
+        "598964423302053899": {
+            "status_short": "P",
+            "time12": "10:22 PM",
+            "status_full": "Late",
+            "late_minutes": 862
+        },
+        "user598964423302053899": {
+            "time": "22:22:47",
+            "shift": "Night (08:00 PM - 08:00 AM)",
+            "status": "Late",
+            "late_minutes": 142
+        }
+    },
+    "2025-08-18": {
+        "598964423302053899": {
+            "status_short": "P",
+            "time12": "08:16 PM",
+            "status_full": "Late",
+            "late_minutes": 736
+        },
+        "user598964423302053899": {
+            "time": "20:16:52",
+            "shift": "Night (08:00 PM - 08:00 AM)",
+            "status": "Late",
+            "late_minutes": 16
+        },
+        "421012640760856577": {
+            "status_short": "P",
+            "time12": "03:46 PM",
+            "status_full": "Late",
+            "late_minutes": 466
+        }
+    }
+}

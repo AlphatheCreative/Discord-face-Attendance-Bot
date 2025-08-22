@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Face Verification</title>
+<style>
+body {
+  margin:0; font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;
+  display:flex; justify-content:center; align-items:center; height:100vh;
+  background: linear-gradient(135deg, #cce7ff, #87ceeb);
+}
+.container {
+  background: rgba(255,255,255,0.9); padding:2rem; border-radius:20px; text-align:center; width:380px;
+}
+video { border-radius:12px; width:100%; max-width:320px; display:block; margin-bottom:1rem;}
+button {
+  padding:12px 24px; font-weight:600; border:none; border-radius:12px; cursor:pointer;
+  background:linear-gradient(135deg, #7c3aed, #9333ea); color:#fff;
+}
+button:hover { transform:scale(1.07);}
+#canvas{display:none;}
+.hint{margin-top:.75rem;font-size:.9rem;color:#445;opacity:.85;min-height:1.2rem;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🔑 Verify Your Face</h2>
+<video id="video" autoplay></video>
+<button id="capture">📸 Capture & Verify</button>
+<div class="hint" id="status"></div>
+<canvas id="canvas" width="320" height="240"></canvas>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const btn = document.getElementById("capture");
+const statusEl = document.getElementById("status");
+const token = "{{ token }}";
+
+async function startCamera(){
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video:true });
+        video.srcObject = stream;
+    } catch(err){
+        statusEl.textContent = "❌ Cannot access camera. Please allow camera permissions.";
+        btn.disabled = true;
+    }
+}
+startCamera();
+
+btn.onclick = async () => {
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = "⏳ Capturing...";
+    statusEl.textContent = "Uploading your verification image...";
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const data = canvas.toDataURL("image/jpeg");
+
+    try {
+        const r = await fetch(`/upload/${token}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: data })
+        });
+        const res = await r.json();
+        if(res.status === "ok"){
+            statusEl.textContent = "✅ Verification uploaded successfully. Return to Discord to see the result.";
+            btn.textContent = "✔ Verified";
+            btn.disabled = true;
+        } else {
+            statusEl.textContent = "❌ Upload failed: " + (res.error || "unknown");
+            btn.disabled = false;
+            btn.textContent = oldText;
+        }
+    } catch(err){
+        statusEl.textContent = "❌ Network error while uploading. Check your connection.";
+        btn.disabled = false;
+        btn.textContent = oldText;
+    }
+};
+</script>
+</body>
+</html>

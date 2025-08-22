@@ -1,0 +1,32 @@
+{
+    "2025-08-18": {
+        "598964423302053899": {
+            "total_remaining": 131,
+            "current_start": null,
+            "used_breaks": [
+                0,
+                0,
+                2,
+                15,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "421012640760856577": {
+            "total_remaining": 146,
+            "current_start": null,
+            "used_breaks": [
+                0,
+                0,
+                1,
+                3
+            ]
+        }
+    }
+}

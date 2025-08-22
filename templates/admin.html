@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal - Attendance</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+  h1 {
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+    text-shadow: 1px 1px 4px rgba(0,0,0,.1);
+    text-align: center;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 1000px;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,.1);
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: center;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  th {
+    background: #7c3aed;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  td {
+    font-size: 0.95rem;
+  }
+  td.present {
+    background-color: #d4edda;
+    color: #155724;
+    font-weight: 600;
+  }
+  td.absent {
+    background-color: #f8d7da;
+    color: #721c24;
+    font-weight: 600;
+  }
+  td.break-over {
+    background-color: #f8d7da;
+    color: #721c24;
+    font-weight: 600;
+  }
+  .violation {
+    color: red;
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+  tr:nth-child(even) {
+    background-color: #f7f9fc;
+  }
+  .today {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  @media (max-width: 800px) {
+    table, th, td {
+      font-size: 0.8rem;
+      padding: 6px 8px;
+    }
+  }
+</style>
+</head>
+<body>
+<h1>📊 Attendance Admin Portal</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>User</th>
+      {% for date in attendance.keys() | sort %}
+        <th {% if date == today %}class="today"{% endif %}>{{ date }}</th>
+      {% endfor %}
+      <th>Breaks</th>
+      <th>Violations</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+      <tr>
+        <td>{{ user }}</td>
+        {% for date in attendance.keys() | sort %}
+          {% set info = attendance[date].get(user, {"status_short":"A","time12":"","status_full":"","late_minutes":""}) %}
+          <td class="{{ 'present' if info.status_short == 'P' else 'absent' }}">
+            {{ info.status_short }}
+            {% if info.status_short == 'P' %}
+              | start: {{ info.time12 }} | status: {{ info.status_full }}
+              {% if info.late_minutes %} | late by {{ info.late_minutes }} min{% endif %}
+            {% endif %}
+          </td>
+        {% endfor %}
+        {% set br = break_info.get(user, {"used":0,"remaining":150, "violations":[]}) %}
+        <td class="{% if br.used >= 150 %}break-over{% endif %}">
+          Used: {{ (br.used // 60) }}h {{ (br.used % 60) }}m /
+          Remaining: {{ (br.remaining // 60) }}h {{ (br.remaining % 60) }}m
+        </td>
+        <td>
+          {% if br.violations %}
+            {% for v in br.violations %}
+              <div class="violation">
+                {{ v.type.replace('_', ' ').title() }} - Exceeded by {{ v.exceeded_by }} min at {{ v.timestamp.split("T")[1].split(".")[0] }}
+              </div>
+            {% endfor %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>
